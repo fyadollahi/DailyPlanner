@@ -16,7 +16,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.DividerItemDecoration;
 
 import java.util.ArrayList;
 
@@ -60,12 +59,6 @@ public class MainActivity extends AppCompatActivity {
         recyclerViewTasks.setLayoutManager(
                 new LinearLayoutManager(this));
 
-        recyclerViewTasks.addItemDecoration(
-                new DividerItemDecoration(
-                        this,
-                        DividerItemDecoration.VERTICAL
-                )
-        );
 
         taskAdapter = new TaskAdapter();
 
@@ -99,6 +92,30 @@ public class MainActivity extends AppCompatActivity {
                     dbHelper.getAllTasks();
 
             taskAdapter.setTasks(tasks);
+
+            int totalCount = tasks.size();
+
+            int completedCount = 0;
+
+            for (Task task : tasks) {
+
+                if (task.isCompleted()) {
+                    completedCount++;
+                }
+            }
+
+            TextView txtTotalCount =
+                    findViewById(R.id.txtTotalCount);
+
+            TextView txtCompletedCount =
+                    findViewById(R.id.txtCompletedCount);
+
+            txtTotalCount.setText(
+                    String.valueOf(totalCount));
+
+            txtCompletedCount.setText(
+                    String.valueOf(completedCount));
+
 
             if (tasks.isEmpty()) {
 

@@ -50,14 +50,34 @@ public class TaskAdapter extends
 
         holder.txtTime.setText("Time: " + task.getTime());
 
+
         if (task.isCompleted()) {
 
             holder.txtStatus.setText("Completed");
 
+            holder.txtStatus.setTextColor(
+                    android.graphics.Color.parseColor("#166534"));
+
+            holder.txtStatus.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            android.graphics.Color.parseColor("#DCFCE7")
+                    )
+            );
+
         } else {
 
             holder.txtStatus.setText("Pending");
+
+            holder.txtStatus.setTextColor(
+                    android.graphics.Color.parseColor("#92400E"));
+
+            holder.txtStatus.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            android.graphics.Color.parseColor("#FEF3C7")
+                    )
+            );
         }
+
 
         // Open activity details when an item is clicked
         holder.itemView.setOnClickListener(v -> {

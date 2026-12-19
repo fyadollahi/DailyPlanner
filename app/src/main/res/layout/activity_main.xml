@@ -1,3 +1,4 @@
+
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
@@ -21,16 +22,89 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="My Activities"
-            android:textSize="16sp"
+            android:text="Manage your daily activities"
+            android:textSize="14sp"
+            android:layout_marginTop="6dp"
             android:textColor="?android:attr/textColorSecondary" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@drawable/bg_task_card"
+                android:backgroundTint="#E4ECFF"
+                android:padding="16dp"
+                android:layout_marginEnd="6dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Total Activities"
+                    android:textSize="13sp"
+                    android:textColor="#334155" />
+
+                <TextView
+                    android:id="@+id/txtTotalCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="32sp"
+                    android:textStyle="bold"
+                    android:textColor="#3156C8" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@drawable/bg_task_card"
+                android:backgroundTint="#DCFCE7"
+                android:padding="16dp"
+                android:layout_marginStart="6dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Completed"
+                    android:textSize="13sp"
+                    android:textColor="#166534" />
+
+                <TextView
+                    android:id="@+id/txtCompletedCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0"
+                    android:textSize="32sp"
+                    android:textStyle="bold"
+                    android:textColor="#15803D" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="My Activities"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            android:textColor="?android:attr/textColorPrimary" />
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="20dp">
+            android:layout_marginTop="16dp">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewTasks"
@@ -54,6 +128,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="52dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#3156C8"
+            android:textColor="#FFFFFF"
             android:text="+ Add New Activity"
             android:textSize="16sp"
             android:textAllCaps="false" />
