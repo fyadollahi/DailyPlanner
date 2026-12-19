@@ -1,6 +1,7 @@
 
 package com.dailyplanner.app;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -57,6 +58,19 @@ public class TaskAdapter extends
 
             holder.txtStatus.setText("Pending");
         }
+
+        // Open activity details when an item is clicked
+        holder.itemView.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    v.getContext(),
+                    TaskDetailsActivity.class
+            );
+
+            intent.putExtra("task_id", task.getId());
+
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override
