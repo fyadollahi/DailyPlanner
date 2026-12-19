@@ -3,11 +3,12 @@ package com.dailyplanner.app;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
-import android.database.sqlite.SQLiteException;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -20,11 +21,17 @@ import java.util.Locale;
 
 public class AddEditTaskActivity extends AppCompatActivity {
 
+    private EditText edtTitle;
+    private EditText edtDescription;
+
     private Button btnSelectDate;
     private Button btnSelectTime;
+    private Button btnSaveTask;
 
     private String selectedDate = "";
     private String selectedTime = "";
+
+    private long taskId = -1;
 
     private final Calendar calendar = Calendar.getInstance();
 
@@ -52,17 +59,141 @@ public class AddEditTaskActivity extends AppCompatActivity {
                     return insets;
                 });
 
-        btnSelectDate = findViewById(R.id.btnSelectDate);
-        btnSelectTime = findViewById(R.id.btnSelectTime);
+        edtTitle = findViewById(R.id.edtTitle);
 
-        btnSelectDate.setOnClickListener(v -> showDatePicker());
+        edtDescription = findViewById(
+                R.id.edtDescription);
 
-        btnSelectTime.setOnClickListener(v -> showTimePicker());
-        Button btnSaveTask = findViewById(R.id.btnSaveTask);
+        btnSelectDate = findViewById(
+                R.id.btnSelectDate);
+
+        btnSelectTime = findViewById(
+                R.id.btnSelectTime);
+
+        btnSaveTask = findViewById(
+                R.id.btnSaveTask);
+
+        TextView txtFormTitle = findViewById(
+                R.id.txtFormTitle);
+
+        taskId = getIntent()
+                .getLongExtra("task_id", -1);
 
         btnSaveTask.setEnabled(true);
 
-        btnSaveTask.setOnClickListener(v -> saveTask());
+        btnSelectDate.setOnClickListener(
+                v -> showDatePicker());
+
+        btnSelectTime.setOnClickListener(
+                v -> showTimePicker());
+
+        btnSaveTask.setOnClickListener(
+                v -> saveTask());
+
+        // Determine whether this is Add Mode or Edit Mode
+        if (taskId != -1) {
+
+            txtFormTitle.setText("Edit Activity");
+
+            btnSaveTask.setText("Save Changes");
+
+            if (savedInstanceState == null) {
+                loadExistingTask();
+            }
+
+        } else {
+
+            txtFormTitle.setText("New Activity");
+
+            btnSaveTask.setText("Save Activity");
+        }
+
+        // Restore form after screen recreation
+        if (savedInstanceState != null) {
+
+            selectedDate = savedInstanceState
+                    .getString("selected_date", "");
+
+            selectedTime = savedInstanceState
+                    .getString("selected_time", "");
+
+            edtTitle.setText(savedInstanceState
+                    .getString("title", ""));
+
+            edtDescription.setText(savedInstanceState
+                    .getString("description", ""));
+
+            updatePickerValues();
+        }
+    }
+
+    private void loadExistingTask() {
+
+        try (DatabaseHelper dbHelper =
+                     new DatabaseHelper(this)) {
+
+            Task task = dbHelper.getTaskById(taskId);
+
+            if (task == null) {
+
+                Toast.makeText(this,
+                        "Activity not found",
+                        Toast.LENGTH_SHORT).show();
+
+                finish();
+                return;
+            }
+
+            edtTitle.setText(task.getTitle());
+
+            edtDescription.setText(
+                    task.getDescription());
+
+            selectedDate = task.getDate();
+
+            selectedTime = task.getTime();
+
+            updatePickerValues();
+
+        } catch (SQLiteException e) {
+
+            Toast.makeText(this,
+                    "Unable to load activity",
+                    Toast.LENGTH_SHORT).show();
+
+            finish();
+        }
+    }
+
+    private void updatePickerValues() {
+
+        if (!selectedDate.isEmpty()) {
+
+            btnSelectDate.setText(selectedDate);
+
+            String[] dateParts = selectedDate.split("-");
+
+            calendar.set(
+                    Integer.parseInt(dateParts[0]),
+                    Integer.parseInt(dateParts[1]) - 1,
+                    Integer.parseInt(dateParts[2])
+            );
+        }
+
+        if (!selectedTime.isEmpty()) {
+
+            btnSelectTime.setText(selectedTime);
+
+            String[] timeParts = selectedTime.split(":");
+
+            calendar.set(
+                    Calendar.HOUR_OF_DAY,
+                    Integer.parseInt(timeParts[0]));
+
+            calendar.set(
+                    Calendar.MINUTE,
+                    Integer.parseInt(timeParts[1]));
+        }
     }
 
     private void showDatePicker() {
@@ -83,7 +214,8 @@ public class AddEditTaskActivity extends AppCompatActivity {
                                     y, m + 1, d
                             );
 
-                            btnSelectDate.setText(selectedDate);
+                            btnSelectDate.setText(
+                                    selectedDate);
 
                         }, year, month, day);
 
@@ -99,8 +231,11 @@ public class AddEditTaskActivity extends AppCompatActivity {
                 new TimePickerDialog(this,
                         (view, h, m) -> {
 
-                            calendar.set(Calendar.HOUR_OF_DAY, h);
-                            calendar.set(Calendar.MINUTE, m);
+                            calendar.set(
+                                    Calendar.HOUR_OF_DAY, h);
+
+                            calendar.set(
+                                    Calendar.MINUTE, m);
 
                             selectedTime = String.format(
                                     Locale.US,
@@ -108,7 +243,8 @@ public class AddEditTaskActivity extends AppCompatActivity {
                                     h, m
                             );
 
-                            btnSelectTime.setText(selectedTime);
+                            btnSelectTime.setText(
+                                    selectedTime);
 
                         }, hour, minute, true);
 
@@ -117,13 +253,11 @@ public class AddEditTaskActivity extends AppCompatActivity {
 
     private void saveTask() {
 
-        EditText edtTitle = findViewById(R.id.edtTitle);
-        EditText edtDescription = findViewById(R.id.edtDescription);
+        String title = edtTitle
+                .getText().toString().trim();
 
-        String title = edtTitle.getText().toString().trim();
-
-        String description =
-                edtDescription.getText().toString().trim();
+        String description = edtDescription
+                .getText().toString().trim();
 
         if (title.isEmpty()) {
 
@@ -152,19 +286,45 @@ public class AddEditTaskActivity extends AppCompatActivity {
             return;
         }
 
-        try (DatabaseHelper dbHelper = new DatabaseHelper(this)) {
+        try (DatabaseHelper dbHelper =
+                     new DatabaseHelper(this)) {
 
-            long result = dbHelper.addTask(
-                    title,
-                    description,
-                    selectedDate,
-                    selectedTime
-            );
+            boolean success;
 
-            if (result != -1) {
+            // Add Mode
+            if (taskId == -1) {
+
+                long result = dbHelper.addTask(
+                        title,
+                        description,
+                        selectedDate,
+                        selectedTime
+                );
+
+                success = result != -1;
+
+            } else {
+
+                // Edit Mode
+                int result = dbHelper.updateTask(
+                        taskId,
+                        title,
+                        description,
+                        selectedDate,
+                        selectedTime
+                );
+
+                success = result > 0;
+            }
+
+            if (success) {
+
+                String message = taskId == -1
+                        ? "Activity saved successfully"
+                        : "Activity updated successfully";
 
                 Toast.makeText(this,
-                        "Activity saved successfully",
+                        message,
                         Toast.LENGTH_SHORT).show();
 
                 finish();
@@ -172,7 +332,7 @@ public class AddEditTaskActivity extends AppCompatActivity {
             } else {
 
                 Toast.makeText(this,
-                        "Failed to save activity",
+                        "Unable to save activity",
                         Toast.LENGTH_SHORT).show();
             }
 
@@ -182,9 +342,25 @@ public class AddEditTaskActivity extends AppCompatActivity {
                     "Database error",
                     Toast.LENGTH_SHORT).show();
 
-            android.util.Log.e("DailyPlanner",
+            android.util.Log.e(
+                    "DailyPlanner",
                     "Unable to save activity", e);
         }
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+
+        super.onSaveInstanceState(outState);
+
+        outState.putString("selected_date", selectedDate);
+
+        outState.putString("selected_time", selectedTime);
+
+        outState.putString("title",
+                edtTitle.getText().toString());
+
+        outState.putString("description",
+                edtDescription.getText().toString());
+    }
 }

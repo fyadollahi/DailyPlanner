@@ -82,6 +82,24 @@ public class TaskDetailsActivity extends AppCompatActivity {
 
         findViewById(R.id.btnDeleteTask)
                 .setOnClickListener(v -> showDeleteDialog());
+
+        Button btnEditTask = findViewById(R.id.btnEditTask);
+
+        btnEditTask.setEnabled(true);
+
+        btnEditTask.setOnClickListener(v -> {
+
+            android.content.Intent intent =
+                    new android.content.Intent(
+                            TaskDetailsActivity.this,
+                            AddEditTaskActivity.class
+                    );
+
+            intent.putExtra("task_id", taskId);
+
+            startActivity(intent);
+        });
+
     }
 
     @Override
