@@ -5,6 +5,9 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+import android.database.sqlite.SQLiteException;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -55,6 +58,11 @@ public class AddEditTaskActivity extends AppCompatActivity {
         btnSelectDate.setOnClickListener(v -> showDatePicker());
 
         btnSelectTime.setOnClickListener(v -> showTimePicker());
+        Button btnSaveTask = findViewById(R.id.btnSaveTask);
+
+        btnSaveTask.setEnabled(true);
+
+        btnSaveTask.setOnClickListener(v -> saveTask());
     }
 
     private void showDatePicker() {
@@ -106,4 +114,77 @@ public class AddEditTaskActivity extends AppCompatActivity {
 
         timePickerDialog.show();
     }
+
+    private void saveTask() {
+
+        EditText edtTitle = findViewById(R.id.edtTitle);
+        EditText edtDescription = findViewById(R.id.edtDescription);
+
+        String title = edtTitle.getText().toString().trim();
+
+        String description =
+                edtDescription.getText().toString().trim();
+
+        if (title.isEmpty()) {
+
+            edtTitle.setError("Please enter a title");
+
+            edtTitle.requestFocus();
+
+            return;
+        }
+
+        if (selectedDate.isEmpty()) {
+
+            Toast.makeText(this,
+                    "Please select a date",
+                    Toast.LENGTH_SHORT).show();
+
+            return;
+        }
+
+        if (selectedTime.isEmpty()) {
+
+            Toast.makeText(this,
+                    "Please select a time",
+                    Toast.LENGTH_SHORT).show();
+
+            return;
+        }
+
+        try (DatabaseHelper dbHelper = new DatabaseHelper(this)) {
+
+            long result = dbHelper.addTask(
+                    title,
+                    description,
+                    selectedDate,
+                    selectedTime
+            );
+
+            if (result != -1) {
+
+                Toast.makeText(this,
+                        "Activity saved successfully",
+                        Toast.LENGTH_SHORT).show();
+
+                finish();
+
+            } else {
+
+                Toast.makeText(this,
+                        "Failed to save activity",
+                        Toast.LENGTH_SHORT).show();
+            }
+
+        } catch (SQLiteException e) {
+
+            Toast.makeText(this,
+                    "Database error",
+                    Toast.LENGTH_SHORT).show();
+
+            android.util.Log.e("DailyPlanner",
+                    "Unable to save activity", e);
+        }
+    }
+
 }
